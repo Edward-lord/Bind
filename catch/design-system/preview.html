@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CATch — aperçu du design system v1.0.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app/globals.css">
+<style>.sw{display:inline-block;width:120px;margin:0 8px 8px 0;font-size:12px}.sw i{display:block;height:44px;border-radius:3px;border:1px solid var(--line)}section{margin-bottom:28px}</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="../public/brand/logo-cat-pastille.png" alt=""><div><div class="brand-name">CATch</div><div class="brand-sub">Veille concurrentielle</div></div></div>
+    <nav class="nav"><a href="#" aria-current="page">Tableau de bord</a><a href="#">Fiche entreprise</a><a href="#">Clients</a><a href="#">Concurrents</a><a href="#">Signaux <span class="count">3</span></a><div class="nav-section">Configuration</div><a href="#">Export CRM</a><a href="#">Paramètres</a></nav>
+    <div class="sidebar-foot">Les déductions sont des hypothèses étayées par des preuves, jamais des certitudes.</div>
+  </aside>
+  <main class="main"><div class="content">
+    <div class="page-head"><div><h1>Design system v1.0.0</h1><p>Aperçu de tous les composants de CATch, avec les jetons de la charte Groupe CAT.</p></div><button class="btn primary">Bouton principal</button></div>
+
+    <section><h3>Couleurs</h3>
+      <span class="sw"><i style="background:var(--blue)"></i>--blue</span><span class="sw"><i style="background:var(--duck)"></i>--duck</span><span class="sw"><i style="background:var(--orange)"></i>--orange</span><span class="sw"><i style="background:var(--turquoise)"></i>--turquoise</span><span class="sw"><i style="background:var(--grey-blue)"></i>--grey-blue</span><span class="sw"><i style="background:var(--ocher)"></i>--ocher</span><span class="sw"><i style="background:var(--red)"></i>--red</span><span class="sw"><i style="background:var(--green)"></i>--green</span><span class="sw"><i style="background:var(--mole)"></i>--mole</span><span class="sw"><i style="background:var(--bg)"></i>--bg</span>
+    </section>
+
+    <section><h3>Indicateurs</h3>
+      <div class="kpis"><div class="kpi"><div class="n">42</div><div class="l">entreprises identifiées</div></div><div class="kpi"><div class="n">12</div><div class="l">clients communs</div></div><div class="kpi"><div class="n">30</div><div class="l">opportunités</div></div><div class="kpi"><div class="n">87</div><div class="l">preuves vérifiées</div></div></div>
+    </section>
+
+    <section class="card"><div class="card-head"><h2>Boutons et badges</h2></div>
+      <div class="row"><button class="btn primary">Collecter</button><button class="btn">Recalculer</button><button class="btn ghost">Voir la fiche</button><button class="btn danger">Supprimer</button><button class="btn small">Copier le prompt</button><button class="btn" disabled>Désactivé</button></div>
+      <div class="row" style="margin-top:12px"><span class="badge green">Client confirmé</span><span class="badge ocher">Client probable</span><span class="badge grey">Signal faible</span><span class="badge red">Haute</span><span class="badge blue">Client CAT</span><span class="badge turq">Preuve vérifiée</span><span class="badge new">Nouveau</span></div>
+    </section>
+
+    <section class="card"><div class="card-head"><h2>Champs et alertes</h2></div>
+      <div class="cols-2"><div class="field"><label>Entreprise</label><input class="input" placeholder="Ex. Stellantis, Kawasaki France, Lamberet…"></div><div class="field"><label>Secteur</label><select class="input"><option>Automobile</option><option>Moto</option></select></div></div>
+      <div class="alert ok">Collecte terminée.</div><div class="alert warn">Poste Claude déconnecté : utilisez le mode manuel.</div><div class="alert error">Base de données indisponible.</div>
+    </section>
+
+    <section class="card flush"><div class="card-head"><h2>Tableau</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>Entreprise</th><th>Concurrents</th><th>Niveau de preuve</th><th class="num">Score</th></tr></thead><tbody>
+      <tr class="clickable"><td>Entreprise A</td><td>Concurrent 1</td><td><span class="badge green">Client confirmé</span></td><td class="num">86</td></tr>
+      <tr class="clickable"><td>Entreprise B</td><td>Concurrent 2</td><td><span class="badge ocher">Client probable</span></td><td class="num">64</td></tr>
+    </tbody></table></div></section>
+  </div><footer class="app-footer">Groupe CAT</footer></main>
+</div>
+</body>
+</html>

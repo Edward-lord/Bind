@@ -1,0 +1,16 @@
+/* CATch design system v1.0.0 — jetons (source de vérité : app/globals.css, bloc :root). */
+:root {
+  --blue: #19558c; --blue-dark: #124273; --blue-soft: #e7eef5;
+  --duck: #003d4b; --duck-2: #0b4f5f; --grey-blue: #556a85;
+  --ocher: #ac8300; --ocher-text: #7a5c00; --ocher-bg: #f6efd9;
+  --red: #a54c45; --red-text: #8a3a33; --red-bg: #f5e7e5;
+  --green: #7f8c5e; --green-text: #4f5b33; --green-bg: #edf0e2;
+  --mole: #a59683; --orange: #df680f; --turquoise: #0e8d9a; --turquoise-text: #0a6c76;
+  --ink: #2a2a2a; --grey: #5a5a5a; --muted: #6b6b6b; --light: #dad4cc;
+  --line: #e4e0d9; --line-2: #efece7; --bg: #f6f4f1; --card: #fff;
+  --r1: 2px; --r2: 3px; --r3: 4px;
+  --shadow: 0 1px 2px rgba(0, 61, 75, .06);
+  --shadow-drawer: 0 16px 40px rgba(0, 38, 48, .25);
+  --sidebar: 264px; --content-max: 1240px; --drawer: 760px;
+  --font: "Raleway", "Calibri", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

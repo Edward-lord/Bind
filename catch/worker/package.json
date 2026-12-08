@@ -1,0 +1,12 @@
+{
+  "name": "catch-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Poste Claude de CATch : traite la file de tâches IA avec Claude Code (abonnement Claude, aucun SDK, aucune clé API).",
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "start": "node --experimental-strip-types worker.ts",
+    "once": "node --experimental-strip-types worker.ts --once"
+  }
+}

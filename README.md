@@ -1,3 +1,11 @@
+# Dépôt Bind
+
+- **`catch/`** — **CATch**, l'application web de veille concurrentielle et de prospection du Groupe CAT
+  (Next.js + Supabase + Vercel, poste Claude local). Documentation : [`catch/README.md`](catch/README.md).
+- `cat_prospecting/` — ancien agent Python de prospection (conservé, non utilisé par CATch).
+
+---
+
 # Agent de prospection CAT
 
 Agent de veille B2B pour le groupe CAT : recherche web, enrichissement (site, page contact, décideurs publics),

@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import "@fontsource/raleway/400.css";
+import "@fontsource/raleway/500.css";
+import "@fontsource/raleway/600.css";
+import "@fontsource/raleway/700.css";
+import "@fontsource/raleway/800.css";
+import "leaflet/dist/leaflet.css";
+import "./globals.css";
+import { I18nProvider } from "@/components/I18n";
+import { getLang } from "@/lib/i18n-server";
+
+export const metadata: Metadata = {
+  title: "CATch — Groupe CAT",
+  description: "Veille concurrentielle et prospection — Cargo France & MOTObyCAT",
+  robots: { index: false, follow: false },
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
+  return (
+    <html lang={lang}>
+      <body>
+        <I18nProvider lang={lang}>{children}</I18nProvider>
+      </body>
+    </html>
+  );
+}
