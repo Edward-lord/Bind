@@ -23,12 +23,18 @@ export function CompetitorsView() {
   const [name, setName] = useState("");
   const [site, setSite] = useState("");
   const [collect, setCollect] = useState<{ running: boolean; done: number; total: number; log: string[] } | null>(null);
-  const [confirm, setConfirm] = useState<{ step: "extract" | "evaluate"; count: number; what: string } | null>(null);
+  const [confirm, setConfirm] = useState<{ step: "extract" | "evaluate"; count: number; what: string; empty: string } | null>(null);
   const [queueTotal, setQueueTotal] = useState(0);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => api<{ competitors: Comp[] }>("/api/competitors").then((r) => setList(r.competitors)).catch((e) => setErr(e.message)), []);
   useEffect(() => { load(); }, [load]);
+  // Affiche la file existante dès l'ouverture (tâches créées lors d'une visite précédente).
+  useEffect(() => {
+    api<{ queue: { en_attente: number; en_cours: number } }>("/api/ai/jobs?limit=1")
+      .then((r) => { const left = r.queue.en_attente + r.queue.en_cours; if (left > 0) setQueueTotal((x) => Math.max(x, left)); })
+      .catch(() => {});
+  }, []);
 
   const add = async (n = name, s = site) => {
     setErr(null);
@@ -74,8 +80,18 @@ export function CompetitorsView() {
   };
 
   const estimate = async (step: "extract" | "evaluate") => {
-    const r = await api<{ tasks: number; documents?: number }>(`/api/analyze?step=${step}`);
-    setConfirm({ step, count: r.tasks, what: step === "extract" ? t("Extraction des entreprises citées dans {d} document(s) non encore analysé(s), par lots de 5 (modèle léger).", { d: r.documents ?? 0 }) : t("Évaluation des entreprises dont les preuves, les notes ou le profil CAT ont changé (modèle plus capable).") });
+    setErr(null);
+    try {
+      const r = await api<{ tasks: number; documents?: number }>(`/api/analyze?step=${step}`);
+      setConfirm({
+        step,
+        count: r.tasks,
+        what: step === "extract" ? t("Extraction des entreprises citées dans {d} document(s) non encore analysé(s), par lots de 5 (modèle léger).", { d: r.documents ?? 0 }) : t("Évaluation des entreprises dont les preuves, les notes ou le profil CAT ont changé (modèle plus capable)."),
+        empty: step === "extract"
+          ? t("Tous les documents non analysés sont déjà dans la file IA. Ils attendent d'être traités par le poste Claude (ou en mode manuel depuis Paramètres) : inutile de relancer.")
+          : t("Aucune entreprise à évaluer pour l'instant. Les entreprises apparaissent une fois l'extraction des mentions (étape 2) traitée par le poste Claude."),
+      });
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
   };
   const launch = async () => {
     if (!confirm) return;
@@ -156,7 +172,7 @@ export function CompetitorsView() {
           </div>
         </aside>
       </div>
-      {confirm && <ConfirmJobs count={confirm.count} what={confirm.what} busy={busy} onCancel={() => setConfirm(null)} onConfirm={launch} />}
+      {confirm && <ConfirmJobs count={confirm.count} what={confirm.what} empty={confirm.empty} busy={busy} onCancel={() => setConfirm(null)} onConfirm={launch} />}
     </>
   );
 }

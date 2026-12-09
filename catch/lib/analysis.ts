@@ -15,7 +15,12 @@ async function pendingJobs(kind: string): Promise<{ input: { data: Record<string
 type Doc = { id: string; competitor_id: string; title: string | null; url: string; source: string; text: string | null; published_at: string | null };
 
 export async function planExtraction(competitorId?: string) {
-  const pending = new Set((await pendingJobs("extraire_mentions")).flatMap((j) => ((j.input.data.documents as { id: string }[]) ?? []).map((d) => d.id)));
+  // Lecture légère : seuls les identifiants des documents déjà en file (pas leurs textes).
+  const queued = must(
+    await db().from("ai_jobs").select("doc_ids:input->meta->doc_ids").eq("kind", "extraire_mentions").in("status", ["en_attente", "en_cours"]).limit(2000),
+    "la file",
+  ) as unknown as { doc_ids: string[] | null }[];
+  const pending = new Set(queued.flatMap((j) => j.doc_ids ?? []));
   const docs = await selectAll<Doc>((f, t) => {
     let q = db().from("documents").select("id,competitor_id,title,url,source,published_at").is("analyzed_hash", null).order("created_at").range(f, t);
     if (competitorId) q = q.eq("competitor_id", competitorId);
@@ -41,7 +46,7 @@ export async function startExtraction(userId: string, competitorId?: string) {
         concurrent: comps.get(b.competitor_id) ?? "",
         documents: docs.map((d) => ({ id: d.id, titre: d.title, url: d.url, source: d.source, date: d.published_at?.slice(0, 10) ?? null, texte: clip(d.text, LIMITS.docChars) })),
       },
-      { subject: comps.get(b.competitor_id), userId, meta: { competitor_id: b.competitor_id } },
+      { subject: comps.get(b.competitor_id), userId, meta: { competitor_id: b.competitor_id, doc_ids: b.ids } },
     );
     ids.push(job.id);
   }

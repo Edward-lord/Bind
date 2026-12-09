@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "./fetcher";
 import { useT } from "./I18n";
@@ -33,8 +34,15 @@ export function QueueProgress({ total, onIdle }: { total: number; onIdle?: () =>
     <div className="stack" style={{ gap: 6 }}>
       <div className="row between small">
         <span>{t("File IA")} : {left} {t("en attente")}{q.erreur ? ` · ${q.erreur} ${t("en erreur")}` : ""}</span>
-        <span className="muted">{connected ? t("Poste Claude connecté") : t("Poste Claude déconnecté : traitez les tâches en mode manuel depuis Paramètres, ou lancez le poste.")}</span>
+        {connected && <span className="muted">{t("Poste Claude connecté")}</span>}
       </div>
+      {connected === false && left > 0 && (
+        <div className="alert warn">
+          <strong>{t("Aucun poste Claude n'est connecté : les tâches restent en attente.")}</strong>{" "}
+          {t("CATch n'appelle aucune IA lui-même. Lancez le poste Claude sur un ordinateur où Claude Code est connecté (dossier worker, voir son README), avec le jeton généré dans Paramètres. Vous pouvez aussi traiter une tâche à la main en mode manuel.")}{" "}
+          <Link href="/parametres">{t("Ouvrir Paramètres")}</Link>
+        </div>
+      )}
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><span style={{ width: `${total ? Math.min(100, (done / total) * 100) : 100}%` }} /></div>
     </div>
   );
