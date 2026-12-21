@@ -63,7 +63,7 @@ export function LinksReview() {
         const [pl, pt] = PROOF[l.proof];
         return (
           <article className="card" key={l.id} aria-labelledby={`l-${l.id}`}>
-            <h2 id={`l-${l.id}`}>{l.company.name} <span aria-hidden="true">→</span><span className="sr-only">{t("client de")}</span> {l.competitor.name} <span className={`badge ${pt}`}>{t(pl)}</span></h2>
+            <h2 id={`l-${l.id}`}><Link href={`/entreprises/${l.company.id}`}>{l.company.name}</Link> <span aria-hidden="true">→</span><span className="sr-only">{t("client de")}</span> {l.competitor.name} <span className={`badge ${pt}`}>{t(pl)}</span></h2>
             <p className="muted">{t("Le statut de preuve est calculé par CATch à partir des citations vérifiées ; il ne remplace pas votre validation.")}</p>
             {l.evidences.map((e) => {
               const href = safeHref(e.source?.url);
