@@ -45,7 +45,7 @@ export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false 
           </Link>
         ))}
         <div className="nav-section">{t("Configuration")}</div>
-        {(canImport ? [{ href: "/imports", label: "Imports CRM", icon: IconUpload }, ...CONFIG] : CONFIG).map(({ href, label, icon: I }) => (
+        {(canImport ? [{ href: "/imports", label: "Imports CRM", icon: IconUpload }, { href: "/administration/concurrents", label: "Gérer les concurrents", icon: IconTarget }, ...CONFIG] : CONFIG).map(({ href, label, icon: I }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>
             <I />
             {t(label)}

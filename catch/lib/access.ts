@@ -72,6 +72,7 @@ export type Permission =
   | "export_prospecting"
   | "export_presentation"
   | "manage_imports"
+  | "manage_competitors"
   | "manage_users"
   | "read_audit";
 
@@ -83,6 +84,7 @@ const MATRIX: Record<Permission, readonly Role[]> = {
   export_prospecting: ["admin", "commercial", "direction"],
   export_presentation: ["admin", "marketing"],
   manage_imports: ["admin"],
+  manage_competitors: ["admin"],
   manage_users: ["admin"],
   read_audit: ["admin", "direction"],
 };

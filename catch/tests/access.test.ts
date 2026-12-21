@@ -72,6 +72,7 @@ describe("droits par action (matrice du Backend Schema)", () => {
     export_prospecting: ["admin", "commercial", "direction"],
     export_presentation: ["admin", "marketing"],
     manage_imports: ["admin"],
+    manage_competitors: ["admin"],
     manage_users: ["admin"],
     read_audit: ["admin", "direction"],
   };

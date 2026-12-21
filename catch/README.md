@@ -112,6 +112,7 @@ Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook cr
 - Écran administrateur `/imports` (permission `manage_imports`) et route `POST /api/admin/imports` (comptes ou contacts, CSV, 20 Mo max, séparateur `;`). Importer les comptes avant les contacts.
 - Le fichier reste en mémoire : il n'est ni écrit sur disque ni conservé. Le bilan (créés, rapprochés, rejetés avec motif et ligne, avertissements) est enregistré dans `imports`, l'action dans `audit_log`.
 - Réimport idempotent par identifiant CRM. Mots de passe, dates de naissance et accès portail sont écartés avant toute écriture. Les alias de colonnes (`lib/crm-accounts.ts`, `lib/crm-contacts.ts`) sont à confirmer sur un export réel anonymisé.
+- Concurrents : page `/administration/concurrents` et routes `/api/admin/competitors` (lecture par tout utilisateur actif, écriture `manage_competitors` = administrateur). Nom unique (insensible à la casse, aux accents et à la forme juridique), SIREN contrôlé, site web ramené au nom de domaine, réseaux sociaux refusés. Suppression refusée si des liens s'appuient sur le concurrent ; confirmation demandée sinon. Chaque écriture est tracée dans `audit_log`.
 - L'ancien écran « Export CRM » (`/crm`) reste actif jusqu'au portage complet.
 
 ## Charte et navigation (T6)
