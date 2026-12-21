@@ -16,7 +16,7 @@ export type ContactRow = {
   ligne: number;
 };
 
-const ALIASES = {
+export const CONTACT_ALIASES = {
   id: ["id", "contact id"],
   accountId: ["account id", "account_id", "id du compte"],
   first: ["first name", "prenom"],
@@ -32,7 +32,7 @@ const orNull = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
 export type ContactsMapping = { contacts: ContactRow[]; issues: ImportIssue[]; rowsTotal: number };
 
 export function mapContacts(table: SugarTable): ContactsMapping {
-  const col = Object.fromEntries(Object.entries(ALIASES).map(([k, a]) => [k, findColumn(table.headers, a)])) as Record<keyof typeof ALIASES, number>;
+  const col = Object.fromEntries(Object.entries(CONTACT_ALIASES).map(([k, a]) => [k, findColumn(table.headers, a)])) as Record<keyof typeof CONTACT_ALIASES, number>;
   if (col.id < 0 || col.accountId < 0) {
     throw new Error("Ce fichier n'est pas un export de contacts : colonnes « ID » et « Account ID » introuvables.");
   }

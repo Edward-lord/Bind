@@ -20,7 +20,7 @@ export type AccountsMapping = {
   rowsTotal: number;
 };
 
-const ALIASES = {
+export const ACCOUNT_ALIASES = {
   id: ["id", "account id"],
   name: ["name", "nom", "account name", "nom du compte"],
   siren: ["siren", "siren number", "n siren"],
@@ -43,7 +43,7 @@ export function isValidSiren(s: string): boolean {
 const orNull = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
 
 export function mapAccounts(table: SugarTable): AccountsMapping {
-  const col = Object.fromEntries(Object.entries(ALIASES).map(([k, a]) => [k, findColumn(table.headers, a)])) as Record<keyof typeof ALIASES, number>;
+  const col = Object.fromEntries(Object.entries(ACCOUNT_ALIASES).map(([k, a]) => [k, findColumn(table.headers, a)])) as Record<keyof typeof ACCOUNT_ALIASES, number>;
   if (col.id < 0 || col.name < 0) {
     throw new Error("Ce fichier n'est pas un export de comptes : colonnes « ID » et « Name » introuvables.");
   }

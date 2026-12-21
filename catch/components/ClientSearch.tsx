@@ -8,7 +8,7 @@ import type { Candidate, SearchResult } from "@/lib/client-search";
 type Resp = { names: string[]; truncated: boolean; ignored: number; results: SearchResult[] };
 type Pick = { id: string; name: string };
 
-export function ClientSearch() {
+export function ClientSearch({ canExport = false }: { canExport?: boolean }) {
   const t = useT();
   const [text, setText] = useState("");
   const [resp, setResp] = useState<Resp | null>(null);
@@ -39,6 +39,15 @@ export function ClientSearch() {
     } catch (e) { setFormErr(e instanceof Error ? e.message : String(e)); }
   };
   const chosen = Object.entries(picked);
+  const [exp, setExp] = useState<{ accounts: { url: string; rows: number }; contacts: { url: string; rows: number }; refused: number } | null>(null);
+  const [expErr, setExpErr] = useState<string | null>(null);
+  const [expBusy, setExpBusy] = useState(false);
+  const doExport = async () => {
+    setExpBusy(true); setExpErr(null); setExp(null);
+    try { setExp(await api("/api/exports/prospecting", { method: "POST", json: { companyIds: [...new Set(chosen.map(([, p]) => p.id))] } })); }
+    catch (e) { setExpErr(e instanceof Error ? e.message : String(e)); }
+    finally { setExpBusy(false); }
+  };
 
   const cand = (q: string, c: Candidate) => (
     <li key={c.id}>
@@ -88,6 +97,18 @@ export function ClientSearch() {
             <h2 id="cs-sel">{t("Fiches retenues")} <span className="badge grey">{chosen.length}</span></h2>
             {chosen.length === 0 && <p className="muted">{t("Aucune entreprise retenue pour l'instant.")}</p>}
             <ul>{chosen.map(([q, p]) => <li key={q}><Link href={`/entreprises/${p.id}`}>{p.name}</Link></li>)}</ul>
+            {canExport && chosen.length > 0 && <button type="button" className="btn primary" disabled={expBusy} onClick={doExport}>{expBusy ? t("Préparation…") : t("Exporter les fichiers Accounts et Contacts")}</button>}
+            {expErr && <div className="alert error" role="alert">{expErr}</div>}
+            {exp && (
+              <div className="alert" role="status">
+                <p>{t("Seuls les liens validés par une personne figurent dans les fichiers ; les personnes ayant refusé la prospection en sont exclues. Les liens expirent dans 15 minutes.")}</p>
+                <ul>
+                  <li><a href={exp.accounts.url}>{t("Télécharger Accounts")}</a> ({exp.accounts.rows})</li>
+                  <li><a href={exp.contacts.url}>{t("Télécharger Contacts")}</a> ({exp.contacts.rows})</li>
+                </ul>
+                {exp.refused > 0 && <p>{t("{n} entreprise(s) rattachée(s) à d'autres commerciaux n'ont pas été exportées.", { n: exp.refused })}</p>}
+              </div>
+            )}
           </section>
         </>
       )}

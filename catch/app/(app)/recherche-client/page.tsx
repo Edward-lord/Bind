@@ -17,7 +17,7 @@ export default async function Page() {
   return (
     <>
       <div className="page-head"><div><h1>{t("Recherche par client")}</h1><p>{t("Saisissez un nom, ou collez une liste (un nom par ligne). CATch cherche chaque nom dans le CRM et vous propose l'entreprise ; en cas de doute, c'est vous qui choisissez.")}</p></div></div>
-      <ClientSearch />
+      <ClientSearch canExport={can(user?.role, "export_prospecting")} />
     </>
   );
 }
