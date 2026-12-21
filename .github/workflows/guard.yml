@@ -1,0 +1,14 @@
+# Garde-fou : refuse les fichiers CRM (.csv) et les secrets évidents dans le dépôt.
+name: guard
+on: [push, pull_request]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucun fichier CSV commité
+        run: |
+          if git ls-files | grep -iE '\.csv$'; then echo "::error::Fichier CSV interdit (données CRM)"; exit 1; fi
+      - name: Aucun secret évident
+        run: |
+          if git ls-files | grep -vE '^(\.github/|CLAUDE\.md|docs/)' | xargs grep -nE '(sk-ant-[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' ; then echo "::error::Secret probable détecté"; exit 1; fi
