@@ -24,14 +24,14 @@ export type SheetLink = {
   id: string; competitor: string; proof: "confirmed" | "probable" | "weak"; review: "pending" | "approved"; correction: string | null;
   /** Un lien ne sert à une action commerciale qu'une fois validé par une personne. */
   usable: boolean;
-  evidences: { id: string; quote: string; reasoning: string; verified: boolean; contradicts: boolean; source: Source | null }[];
+  evidences: { id: string; quote: string; reasoning: string; verified: boolean; contradicts: boolean; internal: boolean; source: Source | null }[];
 };
 
 export type SheetInsight = { id: string; kind: "risque" | "opportunite"; summary: string; hypothesis: boolean; source: Source | null };
 export type SheetContact = {
   id: string; name: string; title: string | null; email: string | null; phone: string | null; source: { kind: string | null; url: string | null; date: string | null } | null;
 };
-export type SheetNote = { id: string; body: string; verified: boolean; author: string | null; created_at: string };
+export type SheetNote = { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string };
 export type SheetAction = { id: string; title: string; owner: string | null; due_date: string; status: string; follow_up: string | null; overdue: boolean };
 export type SheetSite = { id: string; type: string; address: string | null; postcode: string | null; city: string | null };
 
@@ -46,6 +46,8 @@ export type Sheet = {
   notes: SheetNote[];
   actions: SheetAction[];
   sites: SheetSite[];
+  /** Concurrents proposés pour rattacher une information interne à un lien. */
+  competitors: { id: string; name: string }[];
 };
 
 export type SheetRaw = {
@@ -54,14 +56,15 @@ export type SheetRaw = {
   account: { name: string; siren: string | null; industry: string | null; account_type: string | null } | null;
   fieldSources: { field_name: string; value: string | null; url: string | null; date: string | null }[];
   links: { id: string; competitor: string; proof: SheetLink["proof"]; review: "pending" | "approved" | "rejected"; correction: string | null;
-    evidences: { id: string; quote: string; reasoning: string; quote_verified: boolean; polarity: "supports" | "contradicts"; url: string | null; date: string | null }[] }[];
+    evidences: { id: string; quote: string; reasoning: string; quote_verified: boolean; polarity: "supports" | "contradicts"; internal?: boolean; url: string | null; date: string | null }[] }[];
   insights: { id: string; kind: "risque" | "opportunite"; summary: string; is_hypothesis: boolean; url: string | null; date: string | null }[];
   contacts: { id: string; first_name: string | null; last_name: string | null; job_title: string | null; email: string | null; phone: string | null;
     source_kind: string | null; source_url: string | null; collected_at: string | null }[];
   suppressedEmails: string[];
-  notes: { id: string; body: string; verified: boolean; author: string | null; created_at: string }[];
+  notes: { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string }[];
   actions: { id: string; title: string; owner: string | null; due_date: string; status: string; follow_up: string | null }[];
   sites: { id: string; site_type: string; address: string | null; postcode: string | null; city: string | null }[];
+  competitors?: { id: string; name: string }[];
 };
 
 const clean = (s: string | null | undefined): string | null => {
@@ -101,7 +104,7 @@ export function buildSheet(raw: SheetRaw, today: Date = new Date()): Sheet {
     .filter((l): l is typeof l & { review: "pending" | "approved" } => l.review !== "rejected")
     .map((l) => ({
       id: l.id, competitor: l.competitor, proof: l.proof, review: l.review, correction: l.correction, usable: l.review === "approved",
-      evidences: l.evidences.map((e) => ({ id: e.id, quote: e.quote, reasoning: e.reasoning, verified: e.quote_verified, contradicts: e.polarity === "contradicts", source: e.url || e.date ? { url: e.url, date: e.date } : null })),
+      evidences: l.evidences.map((e) => ({ id: e.id, quote: e.quote, reasoning: e.reasoning, verified: e.quote_verified, contradicts: e.polarity === "contradicts", internal: !!e.internal, source: e.url || e.date ? { url: e.url, date: e.date } : null })),
     }))
     .sort((a, b) => Number(b.usable) - Number(a.usable) || ({ confirmed: 0, probable: 1, weak: 2 }[a.proof] - { confirmed: 0, probable: 1, weak: 2 }[b.proof]));
 
@@ -132,6 +135,7 @@ export function buildSheet(raw: SheetRaw, today: Date = new Date()): Sheet {
     contacts,
     searches: orderedRoles(raw.company.name).slice(0, 6).map((r) => ({ label: r.label, linkedin: r.linkedin })),
     notes, actions,
+    competitors: raw.competitors ?? [],
     sites: raw.sites.map((s) => ({ id: s.id, type: s.site_type, address: clean(s.address), postcode: clean(s.postcode), city: clean(s.city) })),
   };
 }

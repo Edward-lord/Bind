@@ -47,7 +47,7 @@ describe("fiche entreprise", () => {
   });
   it("place les notes vérifiées en tête et repère les actions en retard", () => {
     const s = buildSheet(base({
-      notes: [{ id: "n1", body: "a", verified: false, author: null, created_at: "2026-12-01" }, { id: "n2", body: "b", verified: true, author: null, created_at: "2026-01-01" }],
+      notes: [{ id: "n1", authorId: null, body: "a", verified: false, author: null, created_at: "2026-12-01" }, { id: "n2", authorId: null, body: "b", verified: true, author: null, created_at: "2026-01-01" }],
       actions: [{ id: "a1", title: "x", owner: "U", due_date: "2026-12-01", status: "todo", follow_up: null }, { id: "a2", title: "y", owner: "U", due_date: "2026-11-01", status: "done", follow_up: null }],
     }), new Date("2026-12-21"));
     expect(s.notes.map((n) => n.id)).toEqual(["n2", "n1"]);

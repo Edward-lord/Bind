@@ -1,6 +1,9 @@
 import { CompanySheet } from "@/components/CompanySheet";
+import { currentUser } from "@/lib/auth";
+import { can } from "@/lib/access";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <CompanySheet id={id} />;
+  const user = await currentUser();
+  return <CompanySheet id={id} canNote={can(user?.role, "write_notes")} userId={user?.id ?? null} isAdmin={user?.role === "admin"} />;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, fmtDate } from "./fetcher";
 import { useT } from "./I18n";
 import { safeHref } from "@/lib/safe-url";
@@ -7,18 +7,42 @@ import type { Sheet, SheetLink } from "@/lib/company-sheet";
 
 const PROOF: Record<SheetLink["proof"], [string, string]> = { confirmed: ["Confirmé", "green"], probable: ["Probable", "ocher"], weak: ["Faible", "grey"] };
 
-function Src({ s }: { s: { url?: string | null; date?: string | null } | null }) {
+function Src({ s, internal = false }: { s: { url?: string | null; date?: string | null } | null; internal?: boolean }) {
   const t = useT();
+  if (internal) return <span className="muted">{t("Source : information interne certifiée")}</span>;
   if (!s) return <span className="muted">{t("source non renseignée")}</span>;
   const href = safeHref(s.url);
   return <span className="muted">{t("Source")} : {s.url ? (href ? <a href={href} target="_blank" rel="noopener noreferrer">{href}</a> : s.url) : "—"} · {s.date ? fmtDate(s.date) : t("date inconnue")}</span>;
 }
 
-export function CompanySheet({ id }: { id: string }) {
+export function CompanySheet({ id, canNote = false, userId = null, isAdmin = false }: { id: string; canNote?: boolean; userId?: string | null; isAdmin?: boolean }) {
   const t = useT();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { api<Sheet>(`/api/companies/${id}`).then(setSheet).catch((e) => setErr(e.message)); }, [id]);
+  const load = useCallback(() => { api<Sheet>(`/api/companies/${id}`).then(setSheet).catch((e) => setErr(e.message)); }, [id]);
+  useEffect(() => { load(); }, [load]);
+  const [body, setBody] = useState("");
+  const [verified, setVerified] = useState(false);
+  const [competitorId, setCompetitorId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [formErr, setFormErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const add = async () => {
+    setBusy(true); setFormErr(null); setInfo(null);
+    try {
+      const r = await api<{ notLinkedReason: string | null }>(`/api/companies/${id}/notes`, { method: "POST", json: { body, verified, ...(competitorId ? { competitorId } : {}) } });
+      setBody(""); setVerified(false); setCompetitorId("");
+      setInfo(r.notLinkedReason ?? t("Information ajoutée."));
+      load();
+    } catch (e) { setFormErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  };
+  const toggle = async (noteId: string, v: boolean) => {
+    setFormErr(null); setInfo(null);
+    try { await api(`/api/notes/${noteId}/verify`, { method: "POST", json: { verified: v } }); load(); }
+    catch (e) { setFormErr(e instanceof Error ? e.message : String(e)); }
+  };
 
   if (err) return <div className="alert error" role="alert">{err}</div>;
   if (!sheet) return <div aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>;
@@ -57,7 +81,7 @@ export function CompanySheet({ id }: { id: string }) {
               {l.evidences.map((e) => (
                 <figure key={e.id} style={{ margin: "8px 0" }}>
                   <blockquote style={{ margin: 0, paddingLeft: 12, borderLeft: "3px solid var(--turquoise)" }}>« {e.quote} »</blockquote>
-                  <figcaption><small>{e.verified ? <span className="badge green">{t("Citation vérifiée mot pour mot")}</span> : <span className="badge red">{t("Citation non vérifiée")}</span>} {e.contradicts && <span className="badge red">{t("Contredit le lien")}</span>}</small><br /><Src s={e.source} /></figcaption>
+                  <figcaption><small>{e.verified ? <span className="badge green">{t("Citation vérifiée mot pour mot")}</span> : <span className="badge red">{t("Citation non vérifiée")}</span>} {e.contradicts && <span className="badge red">{t("Contredit le lien")}</span>}</small><br /><Src s={e.source} internal={e.internal} /></figcaption>
                 </figure>
               ))}
             </article>
@@ -82,7 +106,26 @@ export function CompanySheet({ id }: { id: string }) {
       <section className="card" aria-labelledby="s-notes">
         <h2 id="s-notes">{t("Informations internes")}</h2>
         {sheet.notes.length === 0 && <p className="muted">{t("Aucune note pour l'instant.")}</p>}
-        <ul>{sheet.notes.map((n) => <li key={n.id}>{n.body} {n.verified && <span className="badge green">{t("Vérifiée")}</span>} <span className="muted">{n.author ?? "—"} · {fmtDate(n.created_at)}</span></li>)}</ul>
+        <p className="muted">{t("Une information certifiée par une personne prime sur les sources publiques.")}</p>
+        <ul>{sheet.notes.map((n) => (
+          <li key={n.id}>{n.body} {n.verified ? <span className="badge green">{t("Certifiée")}</span> : <span className="badge grey">{t("Non certifiée")}</span>} <span className="muted">{n.author ?? "—"} · {fmtDate(n.created_at)}</span>
+            {canNote && (isAdmin || n.authorId === userId) && <> <button type="button" className="btn small" onClick={() => toggle(n.id, !n.verified)}>{n.verified ? t("Retirer la certification") : t("Certifier")}</button></>}
+          </li>
+        ))}</ul>
+        {info && <div className="alert" role="status">{info}</div>}
+        {formErr && <div className="alert error" role="alert">{formErr}</div>}
+        {canNote && (
+          <form onSubmit={(e) => { e.preventDefault(); add(); }}>
+            <div className="field"><label htmlFor="n-body">{t("Ajouter une information interne")}</label><textarea id="n-body" className="input" rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} /></div>
+            <div className="field"><label htmlFor="n-comp">{t("Concerne le client d'un concurrent (facultatif)")}</label>
+              <select id="n-comp" className="input" value={competitorId} onChange={(e) => { setCompetitorId(e.target.value); if (e.target.value) setVerified(true); }}>
+                <option value="">{t("Aucun")}</option>
+                {sheet.competitors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select></div>
+            <div className="field"><label><input type="checkbox" checked={verified} disabled={!!competitorId} onChange={(e) => setVerified(e.target.checked)} /> {t("Je certifie cette information")}</label></div>
+            <button className="btn primary" disabled={busy || body.trim().length < 3}>{busy ? t("Ajout…") : t("Ajouter")}</button>
+          </form>
+        )}
       </section>
 
       <section className="card" aria-labelledby="s-act">

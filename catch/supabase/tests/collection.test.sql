@@ -52,4 +52,14 @@ update relationships set review = 'rejected', reviewed_by = '00000000-0000-0000-
 insert into relationships (company_id, competitor_id, proof) values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1', 'confirmed')
   on conflict (company_id, competitor_id) do update set proof = excluded.proof, updated_at = now();
 select expect_true('lien écarté reste écarté après recollecte', (select review = 'rejected' and reviewed_by is not null and correction = 'Contrat résilié.' and proof = 'confirmed' from relationships where id = '00000000-0000-0000-0000-0000000000f1'));
+
+-- Notes internes (P4-2) : une note n'appuie un lien qu'une fois
+insert into internal_notes (id, company_id, body, author_id, verified) values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1', 'Contrat vu en rendez-vous.', '00000000-0000-0000-0000-0000000000a1', true);
+insert into evidences (relationship_id, internal_note_id, quote, reasoning, quote_verified) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000e1', 'Contrat vu en rendez-vous.', 'Note interne', true);
+do $do$ begin
+  begin
+    insert into evidences (relationship_id, internal_note_id, quote, reasoning, quote_verified) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000e1', 'Contrat vu en rendez-vous.', 'Note interne', true);
+    raise exception 'Échec : note utilisée deux fois pour le même lien';
+  exception when unique_violation then null; end;
+end $do$;
 rollback;

@@ -125,7 +125,7 @@ function namedIn(text: string, c: Subject): boolean {
   return [c.name, ...(c.aliases ?? [])].some((n) => n.trim().length >= MIN_NAME_CHARS && textNamesCompany(text, n));
 }
 
-function toClue(e: StoredEvidence): Clue {
+export function toClue(e: StoredEvidence): Clue {
   const source: Clue["source"] = e.document
     ? { type: "document", url: e.document.url, publishedAt: e.document.publishedAt }
     : { type: "internal_note", id: e.note?.id ?? "?", verified: e.note?.verified ?? false };
