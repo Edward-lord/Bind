@@ -19,13 +19,14 @@ const CONFIG = [
   { href: "/parametres", label: "Paramètres", icon: IconSettings },
 ];
 
-export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false, canCollect = false, canReview = false, canMeasure = false, canAct = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean; canCollect?: boolean; canReview?: boolean; canMeasure?: boolean; canAct?: boolean }) {
+export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false, canCollect = false, canReview = false, canMeasure = false, canAct = false, canSearch = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean; canCollect?: boolean; canReview?: boolean; canMeasure?: boolean; canAct?: boolean; canSearch?: boolean }) {
   const t = useT();
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
   const work = [
     ...(canCollect ? [{ href: "/collecte", label: "Recherche par concurrent", icon: IconTarget }] : []),
     ...(canReview ? [{ href: "/liens", label: "Validation des liens", icon: IconUsers }] : []),
+    ...(canSearch ? [{ href: "/recherche-client", label: "Recherche par client", icon: IconBuilding }] : []),
     ...(canAct ? [{ href: "/actions", label: "Mes actions", icon: IconTarget }] : []),
     ...(canMeasure ? [{ href: "/precision", label: "Mesure de fiabilité", icon: IconSignal }] : []),
   ];

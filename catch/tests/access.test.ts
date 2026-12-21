@@ -68,6 +68,7 @@ describe("droits par action (matrice du Backend Schema)", () => {
     launch_collect: ["admin", "marketing"],
     review_link: ["admin", "commercial"],
     select_news: ["admin", "marketing"],
+    search_client: ["admin", "marketing", "commercial"],
     write_notes: ["admin", "commercial"],
     manage_actions: ["admin", "commercial"],
     export_prospecting: ["admin", "commercial", "direction"],
