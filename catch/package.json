@@ -27,6 +27,7 @@
     "clsx": "^2.1.1",
     "exceljs": "^4.4.0",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.23.0",
     "next": "^16.5.1",
     "postcss": "^8.5.35",
     "pptxgenjs": "^4.0.1",

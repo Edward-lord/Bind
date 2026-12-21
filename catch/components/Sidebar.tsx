@@ -8,6 +8,7 @@ import { IconDashboard, IconBuilding, IconUsers, IconTarget, IconSignal, IconNew
 const MAIN = [
   { href: "/", label: "Tableau de bord", icon: IconDashboard },
   { href: "/recherche", label: "Fiche entreprise", icon: IconBuilding },
+  { href: "/carte", label: "Carte et tableau de bord", icon: IconBuilding },
   { href: "/clients", label: "Clients", icon: IconUsers },
   { href: "/concurrents", label: "Concurrents", icon: IconTarget },
   { href: "/signaux", label: "Signaux", icon: IconSignal },
