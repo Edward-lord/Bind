@@ -27,20 +27,31 @@ export default function FranceMap({ targets, region, onSelect }: { targets: Targ
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FlyTo region={region} />
         {pts.map((p) => {
-          const color = p.kind === "risque" ? "var(--color-cat-ochre)" : "var(--color-cat-blue)";
+          const risque = p.kind === "risque";
+          const color = risque ? "var(--color-cat-ochre)" : "var(--color-cat-blue)";
           return (
-            <CircleMarker key={p.id} center={[p.registry!.lat as number, p.registry!.lon as number]} radius={RADIUS[p.priority] ?? 6} pathOptions={{ color, fillColor: color, fillOpacity: 0.75, weight: 1.5 }}>
+            <CircleMarker key={p.id} center={[p.registry!.lat as number, p.registry!.lon as number]} radius={RADIUS[p.priority] ?? 6} pathOptions={risque ? { color, fillColor: color, fillOpacity: 0.15, weight: 3, dashArray: "4 3" } : { color, fillColor: color, fillOpacity: 0.75, weight: 1.5 }}>
               <Popup>
                 <strong>{p.company}</strong>
                 <div>{p.kind === "risque" ? t("Client commun") : t("Opportunité")} · {t("priorité")} {t(p.priority)}</div>
                 <div>{t("Chez")} {p.competitors.join(", ")}</div>
-                <div style={{ color: "#6b6b6b" }}>{p.registry?.ville}</div>
+                <div style={{ color: "var(--muted)" }}>{p.registry?.ville}</div>
                 <button className="btn small primary" style={{ marginTop: 6 }} onClick={() => onSelect(p.id)}>{t("Voir la fiche")}</button>
               </Popup>
             </CircleMarker>
           );
         })}
       </MapContainer>
+      <div className="map-legend" role="group" aria-label={t("Légende")}>
+        <div>
+          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--color-cat-blue)" fillOpacity="0.75" stroke="var(--color-cat-blue)" strokeWidth="1.5" /></svg>
+          {t("Opportunité")}
+        </div>
+        <div>
+          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--color-cat-ochre)" fillOpacity="0.15" stroke="var(--color-cat-ochre)" strokeWidth="3" strokeDasharray="4 3" /></svg>
+          {t("Client commun")}
+        </div>
+      </div>
     </div>
   );
 }

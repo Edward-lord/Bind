@@ -29,6 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } catch { /* non bloquant */ }
   return (
     <div className="shell">
+      <a className="skip-link" href="#contenu">{t("Aller au contenu")}</a>
       <Sidebar unseenSignals={unseen} authMode={mode} />
       <div className="main">
         <main className="content" id="contenu">{children}</main>

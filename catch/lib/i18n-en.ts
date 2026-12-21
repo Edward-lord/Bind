@@ -205,6 +205,8 @@ export const EN: Record<string, string> = {
   "Mouvements des concurrents sur les 90 derniers jours : acquisitions, nominations, recrutements, nouveaux sites, contrats.": "Competitor moves over the last 90 days: acquisitions, appointments, hiring, new sites, contracts.",
   "Mouvements récents": "Recent moves",
   "Navigation principale": "Main navigation",
+  "Aller au contenu": "Skip to content",
+  "Légende": "Legend",
   "Niveau de menace estimé": "Estimated threat level",
   "Niveau de preuve": "Evidence level",
   "Nom": "Name",

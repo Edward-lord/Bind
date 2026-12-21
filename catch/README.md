@@ -107,6 +107,13 @@ Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook cr
 - **ESLint** : `npm run lint`. Les règles React « compilateur » sont en avertissement sur le code hérité ; elles seront traitées écran par écran au portage (phase 2).
 - **Sentry** : inactif tant que `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` ne sont pas renseignés. Aucune donnée personnelle n'est envoyée : utilisateur, cookies, corps, paramètres et en-têtes sensibles supprimés, e-mails et téléphones masqués (`lib/sentry-scrub.ts`, testé). Les cartes de sources (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`) sont facultatives.
 
+## Charte et navigation (T6)
+
+- Contrastes WCAG 2.1 AA vérifiés par `tests/accessibilite.test.ts` (calcul dans `lib/contrast.ts`) : toute nouvelle paire texte/fond doit y être ajoutée. Les teintes vives (vert forêt, orange, turquoise, saumon) ne servent jamais de texte : on utilise les variantes `-text`.
+- Aucun texte sous 12 px, focus clavier visible (blanc sur fond bleu canard), lien « Aller au contenu ».
+- Carte : l'information ne repose pas sur la couleur seule (tracé plein ou en pointillés) et une légende en toutes lettres est affichée.
+- **À faire** : le logo officiel vectoriel blanc n'est pas encore dans le dépôt ; la pastille PNG actuelle reste en attendant (`public/brand/`).
+
 ## Sécurité
 - Mots de passe hachés (scrypt), session HMAC 14 jours, connexion ralentie en cas d'échec, lien de réinitialisation à usage unique (1 h, seul son SHA-256 est stocké).
 - `proxy.ts` protège toutes les pages et API sauf connexion / réinitialisation ; `/api/jobs/*` exige le jeton du poste (comparaison en temps constant, débit limité, taille des résultats bornée).
