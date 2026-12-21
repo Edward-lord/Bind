@@ -116,6 +116,11 @@ Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook cr
 - Concurrents : page `/administration/concurrents` et routes `/api/admin/competitors` (lecture par tout utilisateur actif, écriture `manage_competitors` = administrateur). Nom unique (insensible à la casse, aux accents et à la forme juridique), SIREN contrôlé, site web ramené au nom de domaine, réseaux sociaux refusés. Suppression refusée si des liens s'appuient sur le concurrent ; confirmation demandée sinon. Chaque écriture est tracée dans `audit_log`.
 - L'ancien écran « Export CRM » (`/crm`) reste actif jusqu'au portage complet.
 
+## Collecte web (P3)
+
+- `lib/web-source.ts` : interface `WebSource`, plafonds `Budget` (pages et coût, réservés AVANT chaque appel, reprise possible) et `guarded()` qui refuse LinkedIn, Instagram et Facebook avant tout appel et retire ces résultats. `lib/firecrawl.ts` : client Firecrawl (clé `FIRECRAWL_API_KEY`, nouvelles tentatives sur 429/5xx, messages sans la clé). Toujours utiliser `guarded(firecrawlSource(...), budget)`.
+- Le coût est une estimation (`DEFAULT_PRICING`, 0,005 € par crédit) à confirmer sur la facturation réelle. Le client n'a pas été essayé contre le vrai service (réseau fermé en développement) : première étape de recette avec une clé de test.
+
 ## Charte et navigation (T6)
 
 - Contrastes WCAG 2.1 AA vérifiés par `tests/accessibilite.test.ts` (calcul dans `lib/contrast.ts`) : toute nouvelle paire texte/fond doit y être ajoutée. Les teintes vives (vert forêt, orange, turquoise, saumon) ne servent jamais de texte : on utilise les variantes `-text`.
