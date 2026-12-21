@@ -16,7 +16,7 @@ function Src({ s, internal = false }: { s: { url?: string | null; date?: string 
   return <span className="muted">{t("Source")} : {s.url ? (href ? <a href={href} target="_blank" rel="noopener noreferrer">{href}</a> : s.url) : "—"} · {s.date ? fmtDate(s.date) : t("date inconnue")}</span>;
 }
 
-export function CompanySheet({ id, canNote = false, canAct = false, userId = null, isAdmin = false }: { id: string; canNote?: boolean; canAct?: boolean; userId?: string | null; isAdmin?: boolean }) {
+export function CompanySheet({ id, canNote = false, canAct = false, canSearch = false, userId = null, isAdmin = false }: { id: string; canNote?: boolean; canAct?: boolean; canSearch?: boolean; userId?: string | null; isAdmin?: boolean }) {
   const t = useT();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -38,6 +38,18 @@ export function CompanySheet({ id, canNote = false, canAct = false, userId = nul
       load();
     } catch (e) { setFormErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
+  };
+  const [cBusy, setCBusy] = useState(false);
+  const [cInfo, setCInfo] = useState<string | null>(null);
+  const [cErr, setCErr] = useState<string | null>(null);
+  const findContacts = async () => {
+    setCBusy(true); setCErr(null); setCInfo(null);
+    try {
+      const r = await api<{ added: number; skipped: { suppressed: number; duplicate: number; irrelevant: number; incomplete: number } }>(`/api/companies/${id}/contacts`, { method: "POST" });
+      setCInfo(t("{n} contact(s) ajouté(s). Écartés : {s} exclu(s) de la prospection, {d} déjà connu(s), {i} hors fonctions ciblées.", { n: r.added, s: r.skipped.suppressed, d: r.skipped.duplicate, i: r.skipped.irrelevant + r.skipped.incomplete }));
+      load();
+    } catch (e) { setCErr(e instanceof Error ? e.message : String(e)); }
+    finally { setCBusy(false); }
   };
   const [aTitle, setATitle] = useState("");
   const [aDue, setADue] = useState("");
@@ -117,7 +129,10 @@ export function CompanySheet({ id, canNote = false, canAct = false, userId = nul
       <section className="card" aria-labelledby="s-ct">
         <h2 id="s-ct">{t("Décideurs")}</h2>
         {sheet.contacts.length === 0 && <p className="muted">{t("Aucun contact connu : le champ reste vide.")}</p>}
-        <ul>{sheet.contacts.map((c) => <li key={c.id}><strong>{c.name}</strong>{c.title ? ` — ${c.title}` : ""}{c.email ? ` · ${c.email}` : ""}{c.phone ? ` · ${c.phone}` : ""} {c.source && <Src s={{ url: c.source.url, date: c.source.date }} />}</li>)}</ul>
+        <ul>{sheet.contacts.map((c) => <li key={c.id}><strong>{c.name}</strong>{c.title ? ` — ${c.title}` : ""}{c.email ? ` · ${c.email}` : ""}{c.phone ? ` · ${c.phone}` : ""} {c.source && <Src s={{ url: c.source.url, date: c.source.date }} />} <a href={c.linkedin} target="_blank" rel="noopener noreferrer">{t("Chercher sur LinkedIn")}</a></li>)}</ul>
+        {canSearch && <p><button type="button" className="btn" disabled={cBusy} onClick={findContacts}>{cBusy ? t("Recherche…") : t("Rechercher des décideurs")}</button></p>}
+        {cInfo && <div className="alert" role="status">{cInfo}</div>}
+        {cErr && <div className="alert error" role="alert">{cErr}</div>}
         <p className="muted">{t("Recherche à faire à la main sur LinkedIn (aucune extraction par CATch) :")}</p>
         <ul>{sheet.searches.map((s) => <li key={s.label}><a href={s.linkedin} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul>
       </section>

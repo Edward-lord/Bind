@@ -2,7 +2,9 @@
 // Règles : un champ introuvable reste vide ; un écart avec le CRM est proposé à côté, jamais appliqué ;
 // seuls les liens validés par une personne servent à une action ; les personnes de la liste d'exclusion n'apparaissent pas.
 import { normText } from "./normalize";
-import { orderedRoles, type TargetRole } from "./roles";
+import { linkedinSearchUrl, orderedRoles, type TargetRole } from "./roles";
+import { isSuppressed, type Suppression } from "./suppression";
+import { roleRank } from "./contacts-find";
 
 export type Source = { url: string | null; date: string | null };
 
@@ -29,7 +31,7 @@ export type SheetLink = {
 
 export type SheetInsight = { id: string; kind: "risque" | "opportunite"; summary: string; hypothesis: boolean; source: Source | null };
 export type SheetContact = {
-  id: string; name: string; title: string | null; email: string | null; phone: string | null; source: { kind: string | null; url: string | null; date: string | null } | null;
+  id: string; name: string; title: string | null; email: string | null; phone: string | null; /** Recherche à faire à la main sur LinkedIn. */ linkedin: string; source: { kind: string | null; url: string | null; date: string | null } | null;
 };
 export type SheetNote = { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string };
 export type SheetAction = { id: string; title: string; ownerId: string | null; owner: string | null; due_date: string; status: string; follow_up: string | null; overdue: boolean };
@@ -60,7 +62,7 @@ export type SheetRaw = {
   insights: { id: string; kind: "risque" | "opportunite"; summary: string; is_hypothesis: boolean; url: string | null; date: string | null }[];
   contacts: { id: string; first_name: string | null; last_name: string | null; job_title: string | null; email: string | null; phone: string | null;
     source_kind: string | null; source_url: string | null; collected_at: string | null }[];
-  suppressedEmails: string[];
+  suppressions: Suppression[];
   notes: { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string }[];
   actions: { id: string; title: string; ownerId?: string | null; owner: string | null; due_date: string; status: string; follow_up: string | null }[];
   sites: { id: string; site_type: string; address: string | null; postcode: string | null; city: string | null }[];
@@ -111,14 +113,15 @@ export function buildSheet(raw: SheetRaw, today: Date = new Date()): Sheet {
   const insight = (kind: SheetInsight["kind"]) =>
     raw.insights.filter((i) => i.kind === kind).map((i): SheetInsight => ({ id: i.id, kind, summary: i.summary, hypothesis: i.is_hypothesis, source: i.url || i.date ? { url: i.url, date: i.date } : null }));
 
-  const suppressed = new Set(raw.suppressedEmails.map((e) => e.trim().toLowerCase()));
+  const fullName = (c: { first_name: string | null; last_name: string | null }) => [clean(c.first_name), clean(c.last_name)].filter(Boolean).join(" ");
   const contacts = raw.contacts
-    .filter((c) => !(c.email && suppressed.has(c.email.trim().toLowerCase())))
+    .filter((c) => !isSuppressed({ email: c.email, fullName: fullName(c), companyName: raw.company.name }, raw.suppressions))
     .map((c): SheetContact => ({
-      id: c.id, name: [clean(c.first_name), clean(c.last_name)].filter(Boolean).join(" ") || "—", title: clean(c.job_title), email: clean(c.email), phone: clean(c.phone),
+      id: c.id, name: fullName(c) || "—", title: clean(c.job_title), email: clean(c.email), phone: clean(c.phone),
+      linkedin: linkedinSearchUrl(raw.company.name, fullName(c)),
       source: c.source_kind || c.source_url || c.collected_at ? { kind: c.source_kind, url: c.source_url, date: c.collected_at } : null,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => roleRank(a.title) - roleRank(b.title) || a.name.localeCompare(b.name, "fr"));
 
   const notes = [...raw.notes].sort((a, b) => Number(b.verified) - Number(a.verified) || b.created_at.localeCompare(a.created_at));
   const day = today.toISOString().slice(0, 10);

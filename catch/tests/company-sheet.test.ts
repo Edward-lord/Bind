@@ -3,7 +3,7 @@ import { buildSheet, type SheetRaw } from "../lib/company-sheet";
 
 const base = (over: Partial<SheetRaw> = {}): SheetRaw => ({
   company: { id: "c1", name: "Transports Exemple SA", siren: "123456789", website: "https://www.exemple.test", sector: "Transport", is_target: true, excluded_reason: null },
-  classification: "pas_encore_chez_nous", account: null, fieldSources: [], links: [], insights: [], contacts: [], suppressedEmails: [], notes: [], actions: [], sites: [], ...over,
+  classification: "pas_encore_chez_nous", account: null, fieldSources: [], links: [], insights: [], contacts: [], suppressions: [], notes: [], actions: [], sites: [], ...over,
 });
 const ev = (id: string) => ({ id, quote: "citation", reasoning: "r", quote_verified: true, polarity: "supports" as const, url: "https://exemple.test/p", date: "2026-06-01" });
 
@@ -42,7 +42,7 @@ describe("fiche entreprise", () => {
   });
   it("retire les personnes refusant la prospection, quelle que soit la casse", () => {
     const c = (id: string, email: string | null) => ({ id, first_name: "A", last_name: id, job_title: null, email, phone: null, source_kind: null, source_url: null, collected_at: null });
-    const s = buildSheet(base({ contacts: [c("x", "Refus@Exemple.test"), c("y", "ok@exemple.test"), c("z", null)], suppressedEmails: ["refus@exemple.test"] }));
+    const s = buildSheet(base({ contacts: [c("x", "Refus@Exemple.test"), c("y", "ok@exemple.test"), c("z", null)], suppressions: [{ email: "refus@exemple.test", full_name: null, company_name: null }] }));
     expect(s.contacts.map((x) => x.id).sort()).toEqual(["y", "z"]);
   });
   it("place les notes vérifiées en tête et repère les actions en retard", () => {
