@@ -22,11 +22,27 @@ type Raw = {
 
 const PROOF_ORDER = { confirmed: 0, probable: 1, weak: 2 } as const;
 
+const SELECT = "id, proof, review, correction, reviewed_at, created_at, companies(id, name), competitors(id, name), reviewer:profiles!reviewed_by(full_name), evidences(id, quote, reasoning, strength, polarity, quote_verified, documents(url, doc_type, published_at))";
+
+function mapLink(r: Raw): LinkItem {
+  return {
+    id: r.id, proof: r.proof, review: r.review, correction: r.correction, reviewed_at: r.reviewed_at, reviewer: r.reviewer?.full_name ?? null, created_at: r.created_at,
+    company: r.companies!, competitor: r.competitors!,
+    evidences: r.evidences.map((e) => ({ id: e.id, quote: e.quote, reasoning: e.reasoning, strength: e.strength, polarity: e.polarity, quote_verified: e.quote_verified, source: e.documents })),
+  };
+}
+
+export async function linksByIds(ids: string[]): Promise<LinkItem[]> {
+  if (ids.length === 0) return [];
+  const rows = must(await db().from("relationships").select(SELECT).in("id", ids).returns<Raw[]>(), "les liens");
+  return rows.filter((r) => r.companies && r.competitors).map(mapLink);
+}
+
 export async function listLinks(review: LinkItem["review"], limit = 100): Promise<{ links: LinkItem[]; counts: Record<LinkItem["review"], number> }> {
   const rows = must(
     await db()
       .from("relationships")
-      .select("id, proof, review, correction, reviewed_at, created_at, companies(id, name), competitors(id, name), reviewer:profiles!reviewed_by(full_name), evidences(id, quote, reasoning, strength, polarity, quote_verified, documents(url, doc_type, published_at))")
+      .select(SELECT)
       .eq("review", review)
       .order("created_at", { ascending: false })
       .limit(limit)
@@ -35,11 +51,7 @@ export async function listLinks(review: LinkItem["review"], limit = 100): Promis
   );
   const links = rows
     .filter((r) => r.companies && r.competitors)
-    .map((r): LinkItem => ({
-      id: r.id, proof: r.proof, review: r.review, correction: r.correction, reviewed_at: r.reviewed_at, reviewer: r.reviewer?.full_name ?? null, created_at: r.created_at,
-      company: r.companies!, competitor: r.competitors!,
-      evidences: r.evidences.map((e) => ({ id: e.id, quote: e.quote, reasoning: e.reasoning, strength: e.strength, polarity: e.polarity, quote_verified: e.quote_verified, source: e.documents })),
-    }))
+    .map(mapLink)
     .sort((a, b) => PROOF_ORDER[a.proof] - PROOF_ORDER[b.proof]);
   const counts = { pending: 0, approved: 0, rejected: 0 } as Record<LinkItem["review"], number>;
   for (const k of ["pending", "approved", "rejected"] as const) {

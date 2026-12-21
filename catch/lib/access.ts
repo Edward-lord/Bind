@@ -73,6 +73,8 @@ export type Permission =
   | "export_presentation"
   | "manage_imports"
   | "manage_competitors"
+  | "measure_precision"
+  | "judge_sample"
   | "manage_users"
   | "read_audit";
 
@@ -85,6 +87,8 @@ const MATRIX: Record<Permission, readonly Role[]> = {
   export_presentation: ["admin", "marketing"],
   manage_imports: ["admin"],
   manage_competitors: ["admin"],
+  measure_precision: ["admin"],
+  judge_sample: ["admin", "commercial"],
   manage_users: ["admin"],
   read_audit: ["admin", "direction"],
 };

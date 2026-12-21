@@ -18,13 +18,14 @@ const CONFIG = [
   { href: "/parametres", label: "Paramètres", icon: IconSettings },
 ];
 
-export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false, canCollect = false, canReview = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean; canCollect?: boolean; canReview?: boolean }) {
+export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false, canCollect = false, canReview = false, canMeasure = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean; canCollect?: boolean; canReview?: boolean; canMeasure?: boolean }) {
   const t = useT();
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
   const work = [
     ...(canCollect ? [{ href: "/collecte", label: "Recherche par concurrent", icon: IconTarget }] : []),
     ...(canReview ? [{ href: "/liens", label: "Validation des liens", icon: IconUsers }] : []),
+    ...(canMeasure ? [{ href: "/precision", label: "Mesure de fiabilité", icon: IconSignal }] : []),
   ];
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
