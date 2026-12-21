@@ -4,6 +4,7 @@ import { api, fmtDate } from "./fetcher";
 import { useT } from "./I18n";
 import { safeHref } from "@/lib/safe-url";
 import type { Sheet, SheetLink } from "@/lib/company-sheet";
+import { STATUSES, STATUS_LABEL, type ActionStatus } from "@/lib/actions";
 
 const PROOF: Record<SheetLink["proof"], [string, string]> = { confirmed: ["Confirmé", "green"], probable: ["Probable", "ocher"], weak: ["Faible", "grey"] };
 
@@ -15,7 +16,7 @@ function Src({ s, internal = false }: { s: { url?: string | null; date?: string 
   return <span className="muted">{t("Source")} : {s.url ? (href ? <a href={href} target="_blank" rel="noopener noreferrer">{href}</a> : s.url) : "—"} · {s.date ? fmtDate(s.date) : t("date inconnue")}</span>;
 }
 
-export function CompanySheet({ id, canNote = false, userId = null, isAdmin = false }: { id: string; canNote?: boolean; userId?: string | null; isAdmin?: boolean }) {
+export function CompanySheet({ id, canNote = false, canAct = false, userId = null, isAdmin = false }: { id: string; canNote?: boolean; canAct?: boolean; userId?: string | null; isAdmin?: boolean }) {
   const t = useT();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -37,6 +38,24 @@ export function CompanySheet({ id, canNote = false, userId = null, isAdmin = fal
       load();
     } catch (e) { setFormErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
+  };
+  const [aTitle, setATitle] = useState("");
+  const [aDue, setADue] = useState("");
+  const [aFollow, setAFollow] = useState("");
+  const [aBusy, setABusy] = useState(false);
+  const [aErr, setAErr] = useState<string | null>(null);
+  const addAction = async () => {
+    setABusy(true); setAErr(null);
+    try {
+      await api(`/api/companies/${id}/actions`, { method: "POST", json: { title: aTitle, dueDate: aDue, ...(aFollow.trim() ? { followUp: aFollow } : {}) } });
+      setATitle(""); setADue(""); setAFollow(""); load();
+    } catch (e) { setAErr(e instanceof Error ? e.message : String(e)); }
+    finally { setABusy(false); }
+  };
+  const setStatus = async (actionId: string, status: ActionStatus) => {
+    setAErr(null);
+    try { await api(`/api/actions/${actionId}`, { method: "PATCH", json: { status } }); load(); }
+    catch (e) { setAErr(e instanceof Error ? e.message : String(e)); }
   };
   const toggle = async (noteId: string, v: boolean) => {
     setFormErr(null); setInfo(null);
@@ -131,7 +150,24 @@ export function CompanySheet({ id, canNote = false, userId = null, isAdmin = fal
       <section className="card" aria-labelledby="s-act">
         <h2 id="s-act">{t("Actions")}</h2>
         {sheet.actions.length === 0 && <p className="muted">{t("Aucune action pour l'instant.")}</p>}
-        <ul>{sheet.actions.map((a) => <li key={a.id}>{a.title} — {a.owner ?? "—"} · {fmtDate(a.due_date)} {a.overdue && <span className="badge red">{t("En retard")}</span>}{a.follow_up ? ` — ${a.follow_up}` : ""}</li>)}</ul>
+        <ul>{sheet.actions.map((a) => (
+          <li key={a.id}>{a.title} — {a.owner ?? "—"} · {fmtDate(a.due_date)} {a.overdue && <span className="badge red">{t("En retard")}</span>}{a.follow_up ? ` — ${a.follow_up}` : ""}
+            {canAct && (isAdmin || a.ownerId === userId) ? (
+              <> <label className="sr-only" htmlFor={`as-${a.id}`}>{t("Statut")}</label>
+              <select id={`as-${a.id}`} className="input" value={a.status} onChange={(e) => setStatus(a.id, e.target.value as ActionStatus)}>{STATUSES.map((s2) => <option key={s2} value={s2}>{t(STATUS_LABEL[s2])}</option>)}</select></>
+            ) : <> <span className="badge grey">{t(STATUS_LABEL[a.status as ActionStatus] ?? a.status)}</span></>}
+          </li>
+        ))}</ul>
+        {aErr && <div className="alert error" role="alert">{aErr}</div>}
+        {canAct && (
+          <form onSubmit={(e) => { e.preventDefault(); addAction(); }}>
+            <div className="field"><label htmlFor="a-title">{t("Nouvelle action")}</label><input id="a-title" className="input" maxLength={200} value={aTitle} onChange={(e) => setATitle(e.target.value)} /></div>
+            <div className="field"><label htmlFor="a-due">{t("Échéance")}</label><input id="a-due" className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={aDue} onChange={(e) => setADue(e.target.value)} /></div>
+            <div className="field"><label htmlFor="a-follow">{t("Suivi (facultatif)")}</label><input id="a-follow" className="input" maxLength={1000} value={aFollow} onChange={(e) => setAFollow(e.target.value)} /></div>
+            <p className="muted">{t("Vous serez le responsable de cette action.")}</p>
+            <button className="btn primary" disabled={aBusy || aTitle.trim().length < 3 || !aDue}>{aBusy ? t("Ajout…") : t("Créer l'action")}</button>
+          </form>
+        )}
       </section>
     </>
   );

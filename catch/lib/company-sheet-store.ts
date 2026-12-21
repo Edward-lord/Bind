@@ -25,7 +25,7 @@ export async function loadSheet(id: string): Promise<Sheet | null> {
     c.from("contacts").select("id, first_name, last_name, job_title, email, phone, source_kind, source_url, collected_at").or(accountId ? `company_id.eq.${id},account_id.eq.${accountId}` : `company_id.eq.${id}`).limit(200),
     c.from("suppression_list").select("email"),
     c.from("internal_notes").select("id, body, verified, created_at, author_id, author:profiles!author_id(full_name)").eq("company_id", id).returns<{ id: string; body: string; verified: boolean; created_at: string; author_id: string; author: { full_name: string | null } | null }[]>(),
-    c.from("actions").select("id, title, due_date, status, follow_up, owner:profiles!owner_id(full_name)").eq("company_id", id).returns<{ id: string; title: string; due_date: string; status: string; follow_up: string | null; owner: { full_name: string | null } | null }[]>(),
+    c.from("actions").select("id, title, due_date, status, follow_up, owner_id, owner:profiles!owner_id(full_name)").eq("company_id", id).returns<{ id: string; title: string; due_date: string; status: string; follow_up: string | null; owner_id: string; owner: { full_name: string | null } | null }[]>(),
     c.from("competitors").select("id, name").order("name"),
     c.from("sites").select("id, site_type, address, postcode, city").eq("company_id", id),
   ]);
@@ -43,7 +43,7 @@ export async function loadSheet(id: string): Promise<Sheet | null> {
     contacts: must(contacts, "les contacts") as SheetRaw["contacts"],
     suppressedEmails: (must(suppressed, "la liste d'exclusion") as { email: string }[]).map((r) => r.email),
     notes: must(notes, "les notes").map((n) => ({ id: n.id, authorId: n.author_id, body: n.body, verified: n.verified, author: n.author?.full_name ?? null, created_at: n.created_at })),
-    actions: must(actions, "les actions").map((a) => ({ id: a.id, title: a.title, owner: a.owner?.full_name ?? null, due_date: a.due_date, status: a.status, follow_up: a.follow_up })),
+    actions: must(actions, "les actions").map((a) => ({ id: a.id, title: a.title, ownerId: a.owner_id, owner: a.owner?.full_name ?? null, due_date: a.due_date, status: a.status, follow_up: a.follow_up })),
     competitors: must(competitors, "les concurrents") as { id: string; name: string }[],
     sites: must(sites, "les sites") as SheetRaw["sites"],
   };

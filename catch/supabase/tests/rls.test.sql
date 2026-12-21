@@ -159,8 +159,8 @@ select check_write('marketing ne crée pas de note', wr('u_mkt', $$insert into i
 select check_write('direction ne crée pas de note', wr('u_dir', $$insert into internal_notes (company_id, body, author_id) values ('30000000-0000-0000-0000-000000000001','n','10000000-0000-0000-0000-000000000005')$$), false);
 select check_write('admin supprime une note', wr('u_admin', $$delete from internal_notes where id='80000000-0000-0000-0000-000000000001'$$), true);
 
-select check_write('com1 crée son action', wr('u_com1', $$insert into actions (company_id, title, owner_id, due_date) values ('30000000-0000-0000-0000-000000000001','a','10000000-0000-0000-0000-000000000003', current_date)$$), true);
-select check_write('com1 ne crée pas d''action pour com2', wr('u_com1', $$insert into actions (company_id, title, owner_id, due_date) values ('30000000-0000-0000-0000-000000000001','a','10000000-0000-0000-0000-000000000004', current_date)$$), false);
+select check_write('com1 crée son action', wr('u_com1', $$insert into actions (company_id, title, owner_id, due_date) values ('30000000-0000-0000-0000-000000000001','action fictive','10000000-0000-0000-0000-000000000003', current_date)$$), true);
+select check_write('com1 ne crée pas d''action pour com2', wr('u_com1', $$insert into actions (company_id, title, owner_id, due_date) values ('30000000-0000-0000-0000-000000000001','action fictive','10000000-0000-0000-0000-000000000004', current_date)$$), false);
 select check_write('com1 modifie son action', wr('u_com1', $$update actions set status='done' where id='90000000-0000-0000-0000-000000000001'$$), true);
 select check_write('com2 ne modifie pas l''action de com1', wr('u_com2', $$update actions set status='done' where id='90000000-0000-0000-0000-000000000001'$$), false);
 select check_write('com1 ne réattribue pas son action', wr('u_com1', $$update actions set owner_id='10000000-0000-0000-0000-000000000004' where id='90000000-0000-0000-0000-000000000001'$$), false);

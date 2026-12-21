@@ -69,6 +69,7 @@ export type Permission =
   | "review_link"
   | "select_news"
   | "write_notes"
+  | "manage_actions"
   | "export_prospecting"
   | "export_presentation"
   | "manage_imports"
@@ -83,6 +84,7 @@ const MATRIX: Record<Permission, readonly Role[]> = {
   review_link: ["admin", "commercial"],
   select_news: ["admin", "marketing"],
   write_notes: ["admin", "commercial"],
+  manage_actions: ["admin", "commercial"],
   export_prospecting: ["admin", "commercial", "direction"],
   export_presentation: ["admin", "marketing"],
   manage_imports: ["admin"],

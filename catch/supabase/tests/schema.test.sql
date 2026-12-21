@@ -83,8 +83,8 @@ select expect_error($$insert into news (document_id, title, selected) values ('0
 insert into news (document_id, title, selected, impact) values ('00000000-0000-0000-0000-0000000000e1','t', true, 'Menace sur le compte X');
 
 -- Actions : responsable et échéance requis
-select expect_error($$insert into actions (company_id, title, due_date) values ('00000000-0000-0000-0000-0000000000c1','t', current_date)$$, 'owner_id');
-select expect_error($$insert into actions (company_id, title, owner_id) values ('00000000-0000-0000-0000-0000000000c1','t','00000000-0000-0000-0000-0000000000a1')$$, 'due_date');
+select expect_error($$insert into actions (company_id, title, due_date) values ('00000000-0000-0000-0000-0000000000c1','titre fictif', current_date)$$, 'owner_id');
+select expect_error($$insert into actions (company_id, title, owner_id) values ('00000000-0000-0000-0000-0000000000c1','titre fictif','00000000-0000-0000-0000-0000000000a1')$$, 'due_date');
 -- Insights : valeurs de kind
 select expect_error($$insert into insights (company_id, kind, summary) values ('00000000-0000-0000-0000-0000000000c1','autre','s')$$, 'insights|check');
 

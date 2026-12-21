@@ -32,7 +32,7 @@ export type SheetContact = {
   id: string; name: string; title: string | null; email: string | null; phone: string | null; source: { kind: string | null; url: string | null; date: string | null } | null;
 };
 export type SheetNote = { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string };
-export type SheetAction = { id: string; title: string; owner: string | null; due_date: string; status: string; follow_up: string | null; overdue: boolean };
+export type SheetAction = { id: string; title: string; ownerId: string | null; owner: string | null; due_date: string; status: string; follow_up: string | null; overdue: boolean };
 export type SheetSite = { id: string; type: string; address: string | null; postcode: string | null; city: string | null };
 
 export type Sheet = {
@@ -62,7 +62,7 @@ export type SheetRaw = {
     source_kind: string | null; source_url: string | null; collected_at: string | null }[];
   suppressedEmails: string[];
   notes: { id: string; authorId: string | null; body: string; verified: boolean; author: string | null; created_at: string }[];
-  actions: { id: string; title: string; owner: string | null; due_date: string; status: string; follow_up: string | null }[];
+  actions: { id: string; title: string; ownerId?: string | null; owner: string | null; due_date: string; status: string; follow_up: string | null }[];
   sites: { id: string; site_type: string; address: string | null; postcode: string | null; city: string | null }[];
   competitors?: { id: string; name: string }[];
 };
@@ -123,8 +123,8 @@ export function buildSheet(raw: SheetRaw, today: Date = new Date()): Sheet {
   const notes = [...raw.notes].sort((a, b) => Number(b.verified) - Number(a.verified) || b.created_at.localeCompare(a.created_at));
   const day = today.toISOString().slice(0, 10);
   const actions = raw.actions
-    .map((a): SheetAction => ({ ...a, overdue: a.status !== "done" && a.due_date < day }))
-    .sort((a, b) => Number(a.status === "done") - Number(b.status === "done") || a.due_date.localeCompare(b.due_date));
+    .map((a): SheetAction => ({ ...a, ownerId: a.ownerId ?? null, overdue: (a.status === "todo" || a.status === "doing") && a.due_date < day }))
+    .sort((a, b) => Number(a.status === "done" || a.status === "cancelled") - Number(b.status === "done" || b.status === "cancelled") || a.due_date.localeCompare(b.due_date));
 
   return {
     id: raw.company.id, name: raw.company.name, classification: raw.classification,
