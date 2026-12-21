@@ -14,6 +14,7 @@ trap '"$PGBIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1 || true; 
 PSQL=("$PGBIN/psql" -h "$SOCK" -U postgres -v ON_ERROR_STOP=1 -q -t -A -X)
 "${PSQL[@]}" -c "create database catch_test" >/dev/null
 PSQL+=(-d catch_test)
+"${PSQL[@]}" -f "$HERE/00_supabase_stub.sql" >/dev/null
 for f in "$HERE"/../migrations/*.sql; do echo "migration: $(basename "$f")"; "${PSQL[@]}" -f "$f" >/dev/null; done
 for f in "$HERE"/*.test.sql; do echo "test: $(basename "$f")"; "${PSQL[@]}" -f "$f" >/dev/null; done
 echo "OK : tous les tests SQL passent"
