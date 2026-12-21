@@ -107,6 +107,13 @@ Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook cr
 - **ESLint** : `npm run lint`. Les règles React « compilateur » sont en avertissement sur le code hérité ; elles seront traitées écran par écran au portage (phase 2).
 - **Sentry** : inactif tant que `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` ne sont pas renseignés. Aucune donnée personnelle n'est envoyée : utilisateur, cookies, corps, paramètres et en-têtes sensibles supprimés, e-mails et téléphones masqués (`lib/sentry-scrub.ts`, testé). Les cartes de sources (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`) sont facultatives.
 
+## Imports CRM (P2)
+
+- Écran administrateur `/imports` (permission `manage_imports`) et route `POST /api/admin/imports` (comptes ou contacts, CSV, 20 Mo max, séparateur `;`). Importer les comptes avant les contacts.
+- Le fichier reste en mémoire : il n'est ni écrit sur disque ni conservé. Le bilan (créés, rapprochés, rejetés avec motif et ligne, avertissements) est enregistré dans `imports`, l'action dans `audit_log`.
+- Réimport idempotent par identifiant CRM. Mots de passe, dates de naissance et accès portail sont écartés avant toute écriture. Les alias de colonnes (`lib/crm-accounts.ts`, `lib/crm-contacts.ts`) sont à confirmer sur un export réel anonymisé.
+- L'ancien écran « Export CRM » (`/crm`) reste actif jusqu'au portage complet.
+
 ## Charte et navigation (T6)
 
 - Contrastes WCAG 2.1 AA vérifiés par `tests/accessibilite.test.ts` (calcul dans `lib/contrast.ts`) : toute nouvelle paire texte/fond doit y être ajoutée. Les teintes vives (vert forêt, orange, turquoise, saumon) ne servent jamais de texte : on utilise les variantes `-text`.

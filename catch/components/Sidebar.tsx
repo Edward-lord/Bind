@@ -18,7 +18,7 @@ const CONFIG = [
   { href: "/parametres", label: "Paramètres", icon: IconSettings },
 ];
 
-export function Sidebar({ unseenSignals, authMode = "legacy" }: { unseenSignals: number; authMode?: "clerk" | "legacy" }) {
+export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean }) {
   const t = useT();
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
@@ -45,7 +45,7 @@ export function Sidebar({ unseenSignals, authMode = "legacy" }: { unseenSignals:
           </Link>
         ))}
         <div className="nav-section">{t("Configuration")}</div>
-        {CONFIG.map(({ href, label, icon: I }) => (
+        {(canImport ? [{ href: "/imports", label: "Imports CRM", icon: IconUpload }, ...CONFIG] : CONFIG).map(({ href, label, icon: I }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>
             <I />
             {t(label)}

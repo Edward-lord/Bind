@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { currentAuthMode, resolveAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { can } from "@/lib/access";
 import { Sidebar } from "@/components/Sidebar";
 import { Assistant } from "@/components/Assistant";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -30,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <a className="skip-link" href="#contenu">{t("Aller au contenu")}</a>
-      <Sidebar unseenSignals={unseen} authMode={mode} />
+      <Sidebar unseenSignals={unseen} authMode={mode} canImport={can(state.user.role, "manage_imports")} />
       <div className="main">
         <main className="content" id="contenu">{children}</main>
         <footer className="app-footer">{t("Usage interne · confidentiel — Groupe CAT")}</footer>
