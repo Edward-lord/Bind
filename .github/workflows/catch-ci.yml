@@ -15,3 +15,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres 16
+        run: |
+          if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq postgresql; fi
+      - run: bash catch/supabase/tests/run.sh
