@@ -4,10 +4,10 @@ import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { decodeEntities } from "./fetcher-text";
+import { BLOCKED_HOSTS } from "./blocked-hosts";
 export { decodeEntities };
 
 export const USER_AGENT = "CATchBot/1.0 (+veille concurrentielle; respecte robots.txt)";
-const BLOCKED_HOSTS = /(^|\.)(linkedin\.com|instagram\.com|facebook\.com|fb\.com|licdn\.com)$/i;
 
 export function isPrivateIp(ip: string): boolean {
   if (isIP(ip) === 4) {
