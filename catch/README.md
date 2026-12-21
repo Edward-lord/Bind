@@ -23,7 +23,7 @@ Les déductions sont des **hypothèses étayées par des preuves citées**, jama
 | Registre | recherche-entreprises.api.gouv.fr (navigateur pour l'autocomplétion, serveur avec 3 essais en repli) |
 | E-mails | Resend (uniquement pour « Mot de passe oublié ») |
 
-**Règle IA** : pas de SDK Anthropic, pas de clé `ANTHROPIC_API_KEY`, aucun appel à une API d'IA depuis l'application hébergée.
+**Règle IA (cible, TRD)** : l'extraction des liens client ↔ concurrent passe par l'API Claude (`@anthropic-ai/sdk`, modèle `claude-sonnet-5-5`, clé `ANTHROPIC_API_KEY` côté serveur uniquement, jamais commitée). Le modèle n'a aucun outil, ne décide d'aucun statut de preuve et ne voit les pages web que comme une donnée non fiable. Le chemin historique ci-dessous (file `ai_jobs`, poste Claude) reste actif jusqu'au portage de la phase 3 (P3-5), puis sera retiré.
 Le jeton de connexion de l'abonnement Claude n'est jamais extrait ni demandé : il reste dans Claude Code, sur le poste de l'utilisateur.
 
 Trois façons de traiter la file :
@@ -119,6 +119,7 @@ Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook cr
 ## Collecte web (P3)
 
 - `lib/web-source.ts` : interface `WebSource`, plafonds `Budget` (pages et coût, réservés AVANT chaque appel, reprise possible) et `guarded()` qui refuse LinkedIn, Instagram et Facebook avant tout appel et retire ces résultats. `lib/firecrawl.ts` : client Firecrawl (clé `FIRECRAWL_API_KEY`, nouvelles tentatives sur 429/5xx, messages sans la clé). Toujours utiliser `guarded(firecrawlSource(...), budget)`.
+- `lib/extraction.ts` (P3-4) : extracteur Claude (`claudeExtractor`, client injectable pour les tests). Sortie JSON structurée puis validée par zod (entreprise, concurrent, citation, raisonnement, force, polarité : aucun champ de statut). La page est encadrée par des balises à suffixe aléatoire, les fausses balises de fermeture sont neutralisées, aucun outil n'est fourni. Coût calculé sur l'usage mesuré (`costEur`, tarifs et taux USD→EUR à confirmer), réservé avant l'appel et comptabilisé après (`budgetedExtractor`). `checkFindings` rattache chaque indice à un concurrent de la liste et revérifie la citation mot pour mot ; seul ce qui passe devient un indice pour `computeProof`. Refus, troncature, JSON invalide : page ignorée avec motif, jamais d'indice inventé.
 - Le coût est une estimation (`DEFAULT_PRICING`, 0,005 € par crédit) à confirmer sur la facturation réelle. Le client n'a pas été essayé contre le vrai service (réseau fermé en développement) : première étape de recette avec une clé de test.
 
 ## Charte et navigation (T6)
