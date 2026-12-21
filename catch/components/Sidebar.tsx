@@ -18,10 +18,14 @@ const CONFIG = [
   { href: "/parametres", label: "Paramètres", icon: IconSettings },
 ];
 
-export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean }) {
+export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false, canCollect = false, canReview = false }: { unseenSignals: number; authMode?: "clerk" | "legacy"; canImport?: boolean; canCollect?: boolean; canReview?: boolean }) {
   const t = useT();
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+  const work = [
+    ...(canCollect ? [{ href: "/collecte", label: "Recherche par concurrent", icon: IconTarget }] : []),
+    ...(canReview ? [{ href: "/liens", label: "Validation des liens", icon: IconUsers }] : []),
+  ];
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.href = "/login";
@@ -42,6 +46,12 @@ export function Sidebar({ unseenSignals, authMode = "legacy", canImport = false 
             <I />
             {t(label)}
             {href === "/signaux" && unseenSignals > 0 && <span className="count" aria-label={t("{n} nouveaux signaux", { n: unseenSignals })}>{unseenSignals}</span>}
+          </Link>
+        ))}
+        {work.map(({ href, label, icon: I }) => (
+          <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>
+            <I />
+            {t(label)}
           </Link>
         ))}
         <div className="nav-section">{t("Configuration")}</div>

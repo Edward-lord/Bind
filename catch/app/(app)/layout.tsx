@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <a className="skip-link" href="#contenu">{t("Aller au contenu")}</a>
-      <Sidebar unseenSignals={unseen} authMode={mode} canImport={can(state.user.role, "manage_imports")} />
+      <Sidebar unseenSignals={unseen} authMode={mode} canImport={can(state.user.role, "manage_imports")} canCollect={can(state.user.role, "launch_collect")} canReview={can(state.user.role, "review_link")} />
       <div className="main">
         <main className="content" id="contenu">{children}</main>
         <footer className="app-footer">{t("Usage interne · confidentiel — Groupe CAT")}</footer>

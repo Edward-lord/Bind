@@ -20,7 +20,8 @@ export const GET = handle(async () => {
     await db().from("jobs").select("id, created_at, kind, status, step, pages_count, cost_eur, max_pages, max_cost_eur, competitor_id, company_id, errors").order("created_at", { ascending: false }).limit(30),
     "les collectes",
   );
-  return ok({ jobs: rows });
+  const competitors = must(await db().from("competitors").select("id, name").order("name"), "les concurrents");
+  return ok({ jobs: rows, competitors });
 });
 
 // Crée une collecte (aucun appel externe ici : la collecte avance par tranches via /[id]/run).

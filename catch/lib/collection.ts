@@ -96,6 +96,8 @@ export type SliceResult = {
   costEur: number;
   relationships: number;
   issues: JobIssue[];
+  /** Vrai si la collecte s'est suspendue d'elle-même (service d'IA indisponible) : inutile de relancer tout de suite. */
+  halted: boolean;
 };
 
 export class JobNotClaimable extends Error {
@@ -143,6 +145,7 @@ export async function runSlice(deps: CollectionDeps, jobId: string): Promise<Sli
   const state: JobState = { ...job.state, urls: [...(job.state.urls ?? [])] };
   const issues: JobIssue[] = [...job.errors];
   let relationships = 0;
+  let halted = false;
   let processed = 0;
   let budget: Budget | null = null;
 
@@ -151,7 +154,7 @@ export async function runSlice(deps: CollectionDeps, jobId: string): Promise<Sli
   const result = (status: JobRow["status"]): SliceResult => ({
     status, stopped: state.stopped ?? null, processed,
     remaining: state.urls?.filter((u) => u.status === "pending").length ?? 0,
-    pages: budget?.pages ?? job.pages_count, costEur: budget?.costEur ?? job.cost_eur, relationships, issues,
+    pages: budget?.pages ?? job.pages_count, costEur: budget?.costEur ?? job.cost_eur, relationships, issues, halted,
   });
 
   try {
@@ -263,6 +266,7 @@ export async function runSlice(deps: CollectionDeps, jobId: string): Promise<Sli
       await persist("partial", state.searched ? "read" : "search");
       return result("partial");
     }
+    halted = e instanceof StopRun;
     issues.push({ motif: e instanceof StopRun ? e.message : "Erreur inattendue : collecte interrompue, reprise possible." });
     await persist(e instanceof StopRun && state.searched ? "partial" : "failed", state.searched ? "read" : "search");
     if (!(e instanceof StopRun)) throw e;
