@@ -39,4 +39,17 @@ do $do$ begin
   exception when check_violation then null; end;
 end $do$;
 select expect_true('valeurs par défaut', (select strength = 'explicit' and polarity = 'supports' from evidences limit 1));
+
+-- Décision humaine : l'upsert de la collecte (proof seulement) ne remet jamais review à zéro ; la trace auteur/date est obligatoire
+insert into profiles (id, clerk_user_id, email, role) values ('00000000-0000-0000-0000-0000000000a1', 'user_fictif_c', 'c@example.test', 'commercial');
+do $do$ begin
+  begin
+    update relationships set review = 'rejected' where id = '00000000-0000-0000-0000-0000000000f1';
+    raise exception 'Échec : décision sans auteur ni date acceptée';
+  exception when check_violation then null; end;
+end $do$;
+update relationships set review = 'rejected', reviewed_by = '00000000-0000-0000-0000-0000000000a1', reviewed_at = now(), correction = 'Contrat résilié.' where id = '00000000-0000-0000-0000-0000000000f1';
+insert into relationships (company_id, competitor_id, proof) values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1', 'confirmed')
+  on conflict (company_id, competitor_id) do update set proof = excluded.proof, updated_at = now();
+select expect_true('lien écarté reste écarté après recollecte', (select review = 'rejected' and reviewed_by is not null and correction = 'Contrat résilié.' and proof = 'confirmed' from relationships where id = '00000000-0000-0000-0000-0000000000f1'));
 rollback;
