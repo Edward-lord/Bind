@@ -99,6 +99,14 @@ Active dès que `CLERK_SECRET_KEY` et `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` sont d
 5. Un administrateur invite via `POST /api/admin/invitations` (`{ email, role, divisions }`). Le rôle voyage dans les métadonnées de l'invitation ; **sans invitation valide, le profil est créé inactif** et l'accès est refusé.
 Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook crée un profil inactif), puis l'activer une fois en SQL : `update profiles set role = 'admin', active = true where email = '…';`.
 
+## Styles, charte et supervision (T2)
+
+- **Tailwind 4** (sans preflight, pour ne pas perturber les écrans existants) : `app/tailwind.css`. Les couleurs de la charte sont déclarées **une seule fois** dans `app/charte.css` (`--color-cat-blue`, `-duck`, `-turquoise`, `-grey`, `-salmon`, `-light`, `-forest`, `-orange`, `-ochre`). Utiliser les classes (`bg-cat-blue`) ou les variables, jamais une valeur hexadécimale (testé dans `tests/charte.test.ts`). Saumon et moutarde ne servent jamais de texte sur fond blanc.
+- **shadcn/ui** : `components.json`, `lib/utils.ts` (`cn`), composants dans `components/ui/` (ajoutés à la main : le registre n'est pas joignable depuis l'environnement de développement).
+- **Raleway** auto-hébergée via `next/font/local` (fichiers du paquet `@fontsource/raleway`), aucun appel à Google Fonts.
+- **ESLint** : `npm run lint`. Les règles React « compilateur » sont en avertissement sur le code hérité ; elles seront traitées écran par écran au portage (phase 2).
+- **Sentry** : inactif tant que `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` ne sont pas renseignés. Aucune donnée personnelle n'est envoyée : utilisateur, cookies, corps, paramètres et en-têtes sensibles supprimés, e-mails et téléphones masqués (`lib/sentry-scrub.ts`, testé). Les cartes de sources (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`) sont facultatives.
+
 ## Sécurité
 - Mots de passe hachés (scrypt), session HMAC 14 jours, connexion ralentie en cas d'échec, lien de réinitialisation à usage unique (1 h, seul son SHA-256 est stocké).
 - `proxy.ts` protège toutes les pages et API sauf connexion / réinitialisation ; `/api/jobs/*` exige le jeton du poste (comparaison en temps constant, débit limité, taille des résultats bornée).

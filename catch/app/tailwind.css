@@ -1,0 +1,6 @@
+/* Tailwind SANS preflight : la remise à zéro CSS n'est pas importée, pour ne pas modifier les écrans existants (globals.css).
+   Les classes utilitaires servent aux nouveaux composants. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./charte.css";

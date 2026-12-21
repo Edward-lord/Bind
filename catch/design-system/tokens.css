@@ -1,4 +1,4 @@
-/* CATch design system v1.0.0 — jetons (source de vérité : app/globals.css, bloc :root). */
+/* CATch design system v1.0.0 — jetons (couleurs de charte : app/charte.css (source unique) ; autres jetons : app/globals.css, bloc :root). */
 :root {
   --blue: #19558c; --blue-dark: #124273; --blue-soft: #e7eef5;
   --duck: #003d4b; --duck-2: #0b4f5f; --grey-blue: #556a85;

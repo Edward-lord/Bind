@@ -1,0 +1,15 @@
+/* Couleurs de la charte Groupe CAT : déclarées UNE SEULE FOIS, ici (TRD « Charte graphique dans le code »).
+   Tailwind en tire les classes bg-cat-blue, text-cat-grey… ; globals.css s'y réfère par var(--color-cat-*).
+   Aucune de ces valeurs ne doit apparaître ailleurs dans app/, components/ ou lib/ (tests/charte.test.ts). */
+@theme static {
+  --color-cat-blue: #19558c;       /* principale : boutons, liens, sélection */
+  --color-cat-duck: #003d4b;       /* bandeaux, barre de navigation */
+  --color-cat-turquoise: #0e8d9a;  /* accent graphique, jamais en petit texte */
+  --color-cat-grey: #5a5a5a;       /* texte */
+  --color-cat-salmon: #f3955d;     /* accent, jamais en texte sur fond blanc */
+  --color-cat-light: #dad4cc;      /* séparateurs, fonds discrets */
+  --color-cat-forest: #7f8c5e;     /* carte : client CAT */
+  --color-cat-orange: #df680f;     /* carte : client commun */
+  --color-cat-ochre: #a54c45;      /* carte : client d'un concurrent hors cibles */
+  --font-sans: var(--font-raleway), "Calibri", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -27,7 +27,7 @@ export default function FranceMap({ targets, region, onSelect }: { targets: Targ
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FlyTo region={region} />
         {pts.map((p) => {
-          const color = p.kind === "risque" ? "#a54c45" : "#19558c";
+          const color = p.kind === "risque" ? "var(--color-cat-ochre)" : "var(--color-cat-blue)";
           return (
             <CircleMarker key={p.id} center={[p.registry!.lat as number, p.registry!.lon as number]} radius={RADIUS[p.priority] ?? 6} pathOptions={{ color, fillColor: color, fillOpacity: 0.75, weight: 1.5 }}>
               <Popup>
