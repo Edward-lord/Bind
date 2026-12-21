@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "./I18n";
+import { ClerkSignOut } from "./ClerkSignOut";
 import { IconDashboard, IconBuilding, IconUsers, IconTarget, IconSignal, IconNews, IconUpload, IconSettings, IconLogout } from "./Icons";
 
 const MAIN = [
@@ -17,7 +18,7 @@ const CONFIG = [
   { href: "/parametres", label: "Paramètres", icon: IconSettings },
 ];
 
-export function Sidebar({ unseenSignals }: { unseenSignals: number }) {
+export function Sidebar({ unseenSignals, authMode = "legacy" }: { unseenSignals: number; authMode?: "clerk" | "legacy" }) {
   const t = useT();
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
@@ -50,10 +51,14 @@ export function Sidebar({ unseenSignals }: { unseenSignals: number }) {
             {t(label)}
           </Link>
         ))}
-        <button className="navlink" onClick={logout}>
-          <IconLogout />
-          {t("Se déconnecter")}
-        </button>
+        {authMode === "clerk" ? (
+          <ClerkSignOut />
+        ) : (
+          <button className="navlink" onClick={logout}>
+            <IconLogout />
+            {t("Se déconnecter")}
+          </button>
+        )}
       </nav>
       <div className="sidebar-foot">
         <p>{t("Les déductions sont des hypothèses étayées par des preuves, jamais des certitudes.")}</p>

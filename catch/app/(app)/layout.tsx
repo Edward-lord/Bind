@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { currentAuthMode, resolveAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { Sidebar } from "@/components/Sidebar";
@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const t = await getT();
-  if (!env("SUPABASE_URL") || !env("SUPABASE_SERVICE_ROLE_KEY") || !env("SESSION_SECRET")) {
+  const mode = currentAuthMode();
+  if (!env("SUPABASE_URL") || !env("SUPABASE_SERVICE_ROLE_KEY") || (mode === "legacy" && !env("SESSION_SECRET"))) {
     return (
       <main className="content">
         <h1>CATch</h1>
@@ -19,15 +20,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </main>
     );
   }
-  const user = await currentUser();
-  if (!user) redirect("/login");
+  const state = await resolveAuth();
+  if (state.kind === "anonymous") redirect(mode === "clerk" ? "/sign-in" : "/login");
+  if (state.kind !== "ok") redirect(`/acces-refuse?motif=${state.kind}`);
   let unseen = 0;
   try {
     unseen = (await db().from("signals").select("id", { count: "exact", head: true }).eq("seen", false)).count ?? 0;
   } catch { /* non bloquant */ }
   return (
     <div className="shell">
-      <Sidebar unseenSignals={unseen} />
+      <Sidebar unseenSignals={unseen} authMode={mode} />
       <div className="main">
         <main className="content" id="contenu">{children}</main>
         <footer className="app-footer">{t("Usage interne · confidentiel — Groupe CAT")}</footer>

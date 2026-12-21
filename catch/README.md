@@ -89,6 +89,16 @@ Instructions de projet Claude suggérées :
 
 L'enregistrement passe ainsi toujours par la validation de l'application (schémas, citations vérifiées, plafonds de priorité).
 
+## Authentification Clerk (T4)
+Active dès que `CLERK_SECRET_KEY` et `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` sont définies ; sinon l'ancienne connexion par mot de passe reste en place (transitoire, retirée au portage de la phase 2).
+À régler **dans le tableau de bord Clerk** (rien de cela ne peut être imposé par le code) :
+1. **Inscription sur invitation** : User & authentication → Restrictions → mode « Restricted ».
+2. **Double facteur** obligatoire pour tous (le code refuse en plus toute session sans second facteur, sauf `REQUIRE_MFA=false`).
+3. **Supabase** : activer l'intégration Clerk → Supabase, puis dans Supabase Authentication → Sign In / Up → Third-party auth → ajouter Clerk. Ne pas utiliser l'ancien modèle de jeton JWT.
+4. **Webhook** : point de terminaison `https://<domaine>/api/webhooks/clerk`, événements `user.created`, `user.updated`, `user.deleted` ; copier le secret dans `CLERK_WEBHOOK_SIGNING_SECRET`.
+5. Un administrateur invite via `POST /api/admin/invitations` (`{ email, role, divisions }`). Le rôle voyage dans les métadonnées de l'invitation ; **sans invitation valide, le profil est créé inactif** et l'accès est refusé.
+Premier administrateur (amorçage) : créer son compte dans Clerk (le webhook crée un profil inactif), puis l'activer une fois en SQL : `update profiles set role = 'admin', active = true where email = '…';`.
+
 ## Sécurité
 - Mots de passe hachés (scrypt), session HMAC 14 jours, connexion ralentie en cas d'échec, lien de réinitialisation à usage unique (1 h, seul son SHA-256 est stocké).
 - `proxy.ts` protège toutes les pages et API sauf connexion / réinitialisation ; `/api/jobs/*` exige le jeton du poste (comparaison en temps constant, débit limité, taille des résultats bornée).

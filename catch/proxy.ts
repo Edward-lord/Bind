@@ -1,21 +1,25 @@
-// Protège toutes les pages et API sauf les pages d'authentification et les routes du poste Claude
-// (/api/jobs/*, qui exigent leur propre jeton WORKER_TOKEN).
-import { NextResponse, type NextRequest } from "next/server";
+// Protège toutes les pages et API. Avec Clerk : session Clerk obligatoire (le rôle, le profil actif et le double
+// facteur sont ensuite vérifiés côté serveur par lib/auth.ts). Sans Clerk (transitoire) : ancienne session signée.
+import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { authMode } from "./lib/access";
+import { isPublicPath } from "./lib/public-paths";
 import { SESSION_COOKIE, verifySession } from "./lib/session";
 
-const PUBLIC_PAGES = ["/login", "/forgot", "/reset"];
-const PUBLIC_API = ["/api/auth/login", "/api/auth/signup", "/api/auth/forgot", "/api/auth/reset"];
+const mode = () => authMode({ CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY });
 
-export function isPublicPath(path: string): boolean {
-  if (PUBLIC_PAGES.includes(path)) return true;
-  if (PUBLIC_API.includes(path)) return true;
-  if (path.startsWith("/api/jobs/") || path === "/api/jobs") return true;
-  return false;
-}
-
-export async function proxy(req: NextRequest) {
+const clerk = clerkMiddleware(async (auth, req) => {
   const path = req.nextUrl.pathname;
-  if (isPublicPath(path)) return NextResponse.next();
+  if (isPublicPath(path, "clerk")) return;
+  const a = await auth();
+  if (a.userId) return;
+  if (path.startsWith("/api/")) return NextResponse.json({ error: "Session expirée : reconnectez-vous." }, { status: 401 });
+  return a.redirectToSignIn({ returnBackUrl: req.url });
+});
+
+async function legacy(req: NextRequest) {
+  const path = req.nextUrl.pathname;
+  if (isPublicPath(path, "legacy")) return NextResponse.next();
   const secret = process.env.SESSION_SECRET ?? "";
   const user = secret ? await verifySession(req.cookies.get(SESSION_COOKIE)?.value, secret) : null;
   if (user) return NextResponse.next();
@@ -26,6 +30,10 @@ export async function proxy(req: NextRequest) {
   url.pathname = "/login";
   url.search = path !== "/" ? `?next=${encodeURIComponent(path + req.nextUrl.search)}` : "";
   return NextResponse.redirect(url);
+}
+
+export async function proxy(req: NextRequest, evt: NextFetchEvent) {
+  return mode() === "clerk" ? clerk(req, evt) : legacy(req);
 }
 
 export const config = {

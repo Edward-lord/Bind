@@ -13,6 +13,11 @@ export const ENV_KEYS = [
   "RESEND_API_KEY",
   "MAIL_FROM",
   "BRAVE_API_KEY",
+  "CLERK_SECRET_KEY",
+  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+  "CLERK_WEBHOOK_SIGNING_SECRET",
+  "SUPABASE_ANON_KEY",
+  "REQUIRE_MFA",
 ] as const;
 export type EnvKey = (typeof ENV_KEYS)[number];
 
